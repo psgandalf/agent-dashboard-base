@@ -1,0 +1,30 @@
+<c-layouts.base title="htmx Todos">
+    <div class="min-h-screen flex items-start justify-center px-4 py-16">
+        <div class="w-full max-w-xl">
+            <c-lb.card class="bg-base-100 shadow-sm border border-base-content/5">
+                <c-lb.card.body>
+                    <div class="flex items-center gap-2 mb-5">
+                        <c-lbi.rmx.todo w="1.5rem" h="1.5rem" class="text-primary" />
+                        <c-lb.card.title as="h1" class="text-2xl font-light">Todos</c-lb.card.title>
+                    </div>
+
+                    <!-- Add form: posts and swaps the whole region, then clears itself -->
+                    <form class="flex gap-2"
+                        hx-post="{% url 'app:todo_create' %}?filter={{ filter }}"
+                        hx-target="#todo-main" hx-swap="outerHTML"
+                        hx-on::after-request="if(event.detail.successful) this.reset()">
+                        <c-lb.input name="title" placeholder="What needs doing?"
+                            autocomplete="off" required class="flex-1" />
+                        <c-lb.button type="submit" variant="primary" icon="rmx.add">Add</c-lb.button>
+                    </form>
+
+                    {% include "pages/_todo_main.html" %}
+                </c-lb.card.body>
+            </c-lb.card>
+
+            <p class="mt-6 text-center text-xs font-light text-base-content/40">
+                Django + django-htmx · labb components
+            </p>
+        </div>
+    </div>
+</c-layouts.base>

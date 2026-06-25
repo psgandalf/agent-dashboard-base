@@ -1,0 +1,26 @@
+<li id="todo-{{ todo.pk }}" class="py-2">
+    <form class="flex items-center gap-2"
+        hx-post="{% url 'app:todo_update' todo.pk %}?filter={{ filter }}"
+        hx-target="#todo-{{ todo.pk }}" hx-swap="outerHTML">
+        <c-lb.input id="todo-edit-input-{{ todo.pk }}" name="title"
+            value="{{ todo.title }}" size="sm"
+            autocomplete="off" required class="flex-1" />
+        <c-lb.button type="submit" variant="success" size="sm" modifier="square"
+            icon="rmx.check" aria-label="Save" />
+        <c-lb.button type="button" btnStyle="ghost" size="sm" modifier="square"
+            icon="rmx.close"
+            hx-get="{% url 'app:todo_row' todo.pk %}?filter={{ filter }}"
+            hx-target="#todo-{{ todo.pk }}" hx-swap="outerHTML"
+            aria-label="Cancel" />
+    </form>
+    {# htmx executes scripts in swapped content, so this focuses the input on edit #}
+    <script>
+        (function () {
+            var el = document.getElementById("todo-edit-input-{{ todo.pk }}");
+            if (el) {
+                el.focus();
+                el.setSelectionRange(el.value.length, el.value.length);
+            }
+        })();
+    </script>
+</li>
