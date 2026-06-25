@@ -1,0 +1,69 @@
+# CLAUDE.md
+
+Standing instructions for an agent (or developer) implementing features in this repository. Read this before writing code.
+
+## What this is
+
+A **green-by-default Django web app** built on the [labb](https://labb.io) UI stack. You will be given a task describing a feature to add. Your job: implement it cleanly and **leave the test suite green**. Keep changes minimal and idiomatic — match the existing code rather than introducing new patterns or dependencies.
+
+## Definition of done (non-negotiable)
+
+A change is finished only when all three succeed from the project root:
+
+```bash
+uv run python manage.py makemigrations   # generate migrations for any model change
+uv run python manage.py migrate          # applies cleanly
+uv run python manage.py test             # ALL tests pass
+```
+
+Write tests for what you add (mirror `app/tests.py`). A green suite is the signal that you are done — not your own say-so. The repo starts green, so any failure after your work is yours to fix.
+
+## Stack
+
+- **Django 6.0**, **Python 3.12+**. Dependencies are managed by **`uv`** (`pyproject.toml` + `uv.lock`) — never pip or poetry. Add a dependency with `uv add <pkg>`; run anything with `uv run <cmd>`.
+- **SQLite** (`db.sqlite3`) — zero-config, local, no external services.
+- **Frontend:** Tailwind CSS 4 + DaisyUI 5 (compiled to `static/css/output.css`), **django-cotton** components, the **labbui** component library (`<c-lb.*>`) and **labbicons** (`<c-lbi.*>`), **htmx** for server-driven interactivity (Alpine.js is available for small client-side touches).
+
+## Layout
+
+```
+app/
+  models.py  views.py  urls.py  tests.py
+  templates/pages/      full pages + _partial.html fragments (htmx swaps target these)
+  templates/cotton/     reusable cotton components (invoked as <c-name/>)
+  static/
+config/        settings.py (SQLite), urls.py, wsgi.py
+manage.py  pyproject.toml  uv.lock
+```
+
+`INSTALLED_APPS` already includes `labb`, `labbicons`, `django_cotton`, `app`, `django_htmx`. The app uses `app_name = "app"`, so reference URLs as `{% url 'app:name' %}`. The `django_htmx` middleware is installed, so `request.htmx` is available in views.
+
+## Conventions
+
+The **Todo demo is the reference implementation** — read `app/views.py`, `app/templates/pages/todos.html` (+ its `_todo_*.html` partials), and `app/tests.py` before writing anything, and follow their shape.
+
+- **Models** — plain `models.Model`; give each a `Meta.ordering` and a `__str__`. Generate the migration in the same change.
+- **Views & URLs** — function-based views. The htmx pattern: a view returns the **full page** on a normal request and just the **swapped partial** when `request.htmx` is true; mutating views (POST/DELETE) return the updated region's partial. Restrict methods with `@require_http_methods`.
+- **Templates**
+  - Wrap every page in the base layout: `<c-layouts.base title="…"> … </c-layouts.base>`.
+  - Build UI from labbui components: `<c-lb.card>`, `<c-lb.button variant="primary" icon="rmx.add">`, `<c-lb.input>`, `<c-lb.badge>`, `<c-lb.join>`, … Icons are the Remix set: `<c-lbi.rmx.NAME />` (or `<c-lbi n="rmx.NAME" />` for a dynamic name).
+  - Custom components live in `templates/cotton/` and are invoked `<c-filename/>` (hyphens in the tag map to underscores in the filename, e.g. `<c-status-badge/>` → `cotton/status_badge.html`).
+  - Style with Tailwind 4 + DaisyUI classes already used elsewhere (`bg-base-100`, `text-base-content/70`, `badge-success`, `table`, `rounded-xl`, …).
+  - **htmx:** forms/buttons use `hx-get`/`hx-post`/`hx-delete` with `hx-target` + `hx-swap="outerHTML"`; give each swappable region a stable `id`. CSRF is carried by the body's `hx-headers`, so htmx requests need no `{% csrf_token %}`.
+- **Tests** — Django `TestCase` + `reverse()`. For htmx endpoints pass `**{"HTTP_HX_REQUEST": "true"}`. Assert status code, response content, and DB state. Mirror `app/tests.py`.
+
+## Learn the component library — don't guess
+
+Ask the tooling instead of inventing a labbui component's API:
+
+```bash
+uv run labb llms                       # labb's llms.txt: component usage written for AI
+uv run labb components ex --tree       # browse every component with examples
+uv run labb components inspect <name>  # one component's props and usage
+```
+
+## Gotchas
+
+- **Migrations are part of the change.** Editing a model without `makemigrations` leaves the test DB out of sync and the suite red. Always generate (and keep) the migration file.
+- **CSS rebuilds need Node.** New Tailwind/DaisyUI classes are only compiled into `static/css/output.css` by `uv run labb build`, which needs Node/npx — often **absent in automated/sandbox environments**. Tests do not depend on compiled CSS, so green never requires a rebuild; just prefer classes already present in existing templates so styling works without one. Do **not** add a CSS build to your definition of done.
+- **Stay green and minimal.** Don't refactor unrelated code or restyle the app. Implement the task, match the surrounding conventions, keep the suite passing.
