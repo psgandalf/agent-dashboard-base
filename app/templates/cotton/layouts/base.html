@@ -15,7 +15,9 @@
     <link rel="shortcut icon" href="{% static 'app/img/labb/favicon/favicon.ico' %}">
     <link rel="manifest" href="{% static 'app/img/labb/favicon/site.webmanifest' %}">
 
-    <c-lb.m.dependencies setThemeEndpoint="{% url 'app:set_theme' %}" />
+    {# `alpine` force-loads Alpine.js so raw x-data/@keydown/etc. work. labb is
+       zero-JS by default and only auto-loads Alpine for `.x` components. #}
+    <c-lb.m.dependencies alpine setThemeEndpoint="{% url 'app:set_theme' %}" />
     {% htmx_script %}
 </head>
 <body class="min-h-screen bg-base-100 text-base-content grainy-bg antialiased"
