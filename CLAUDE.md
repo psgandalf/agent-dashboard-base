@@ -66,5 +66,6 @@ uv run labb components inspect <name>  # one component's props and usage
 ## Gotchas
 
 - **Migrations are part of the change.** Editing a model without `makemigrations` leaves the test DB out of sync and the suite red. Always generate (and keep) the migration file.
-- **CSS rebuilds need Node.** New Tailwind/DaisyUI classes are only compiled into `static/css/output.css` by `uv run labb build`, which needs Node/npx — often **absent in automated/sandbox environments**. Tests do not depend on compiled CSS, so green never requires a rebuild; just prefer classes already present in existing templates so styling works without one. Do **not** add a CSS build to your definition of done.
-- **Stay green and minimal.** Don't refactor unrelated code or restyle the app. Implement the task, match the surrounding conventions, keep the suite passing.
+- **CSS is compiled for you — use any class.** The build pipeline runs `labb build` (`npx @tailwindcss/cli`) after you finish, so any Tailwind/DaisyUI class you write into templates is compiled into `static/css/output.css`. You do **not** need to run a CSS build yourself, and you need not restrict yourself to classes already present. Don't hand-edit `output.css` (it's generated).
+- **Style via the DaisyUI theme.** To match a chosen design's colours, set the theme tokens (`--color-primary`, `--color-secondary`, `--color-accent`, their `-content` variants, and the `--color-base-*` neutrals) in `static_src/input.css` rather than hardcoding hex values throughout the templates. Keep `bg-primary` / `btn-primary` etc. in the markup and let the theme carry the palette.
+- **Stay green and minimal.** Don't refactor unrelated code beyond the task. Implement the task, match the surrounding conventions, keep the suite passing.
