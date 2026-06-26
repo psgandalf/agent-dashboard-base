@@ -44,6 +44,7 @@ The **Todo demo is the reference implementation** — read `app/views.py`, `app/
 
 - **Models** — plain `models.Model`; give each a `Meta.ordering` and a `__str__`. Generate the migration in the same change.
 - **Views & URLs** — function-based views. The htmx pattern: a view returns the **full page** on a normal request and just the **swapped partial** when `request.htmx` is true; mutating views (POST/DELETE) return the updated region's partial. Restrict methods with `@require_http_methods`.
+- **Serve the primary page at the site root (`/`).** The project ships a placeholder `home` view there — replace it with your app's main page (usually the list view) so the app opens on something useful. Mount secondary routes beneath it; do **not** leave the app on a sub-path with an empty root.
 - **Templates**
   - Wrap every page in the base layout: `<c-layouts.base title="…"> … </c-layouts.base>`.
   - Build UI from labbui components: `<c-lb.card>`, `<c-lb.button variant="primary" icon="rmx.add">`, `<c-lb.input>`, `<c-lb.badge>`, `<c-lb.join>`, … Icons are the Remix set: `<c-lbi.rmx.NAME />` (or `<c-lbi n="rmx.NAME" />` for a dynamic name).

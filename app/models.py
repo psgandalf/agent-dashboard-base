@@ -1,14 +1,4 @@
-from django.db import models
+from django.db import models  # noqa: F401
 
-
-class Todo(models.Model):
-    title = models.CharField(max_length=255)
-    completed = models.BooleanField(default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        # Active items first, newest first within each group.
-        ordering = ["completed", "-created_at"]
-
-    def __str__(self):
-        return self.title
+# Define your models here. After adding one, run:
+#   uv run python manage.py makemigrations && uv run python manage.py migrate
